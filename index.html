@@ -688,7 +688,24 @@
                     <div class="kpi-box"><div class="kpi-icon success"><i class="fas fa-check-circle"></i></div><div class="kpi-content"><div class="kpi-title">% Achieved</div><div class="kpi-val-success" id="kpiPartAchieved">--</div></div></div>
                 </div>
                 <div id="partErrorMsg" class="error-banner"></div>
-                <div class="chart-container" style="height: 400px;"><canvas id="partPurchaseChart"></canvas></div>
+                <div class="chart-container" style="height: 400px; margin-bottom: 24px;"><canvas id="partPurchaseChart"></canvas></div>
+                <div class="table-wrapper">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                        <h3 style="margin:0;">Part Purchase Monthly Breakdown</h3>
+                        <button id="btnExportPartExcel" class="export-btn" onclick="exportPartToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                    </div>
+                    <table class="summary-table" id="tablePartDetail">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Target (THB)</th>
+                                <th>Purchase (THB)</th>
+                                <th>% Achieved</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- TAB 4: Accessory purchase -->
@@ -697,7 +714,22 @@
                     <div class="kpi-box"><div class="kpi-icon warning"><i class="fas fa-gem"></i></div><div class="kpi-content"><div class="kpi-title">Total Purchase</div><div class="kpi-val-warning" id="kpiAccPurchase">--</div></div></div>
                 </div>
                 <div id="accErrorMsg" class="error-banner"></div>
-                <div class="chart-container" style="height: 400px;"><canvas id="accPurchaseChart"></canvas></div>
+                <div class="chart-container" style="height: 400px; margin-bottom: 24px;"><canvas id="accPurchaseChart"></canvas></div>
+                <div class="table-wrapper">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                        <h3 style="margin:0;">Accessory Purchase Monthly Breakdown</h3>
+                        <button id="btnExportAccExcel" class="export-btn" onclick="exportAccToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                    </div>
+                    <table class="summary-table" id="tableAccDetail">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Purchase (THB)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- TAB 5: Repair order -->
@@ -907,7 +939,7 @@
         let rawSummaryData = [], rawCsiTableData = [], rawPartData = [], rawAccData = [];
         let rawBpCsiData = [], rawBpRawData = [], rawRepairData = [], rawRetentionData = [];
         let rawRevenueData = [], rawSsosData = [];
-        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [], currentSsosExportRows = [];
+        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [], currentSsosExportRows = [], currentPartExportRows = [], currentAccExportRows = [];
 
         let csiChartInstance = null, partChartInstance = null, accChartInstance = null;
         let bpCsiChartInstance = null, roChartInstance = null, retentionChartInstance = null, retentionBarChartInstance = null;
@@ -2106,11 +2138,46 @@
             let pKey = findColumnKey(data[0]||{},['purchase','actual','amount','sale','part']), tKey = findColumnKey(data[0]||{},['SumPart_Sale_target','target','เป้า','plan']), mKey = findColumnKey(data[0]||{},['month','เดือน']);
             let agg = {};
             data.forEach(r => { if (!r[mKey]) return; let m = formatMonthName(r[mKey]); if (m) { if (!agg[m]) agg[m] = {p:0,t:0}; agg[m].p += parseFloat(r[pKey])||0; agg[m].t += parseFloat(r[tKey])||0; } });
-            let labels = Object.keys(agg);
+            let labels = Object.keys(agg).sort((a, b) => (MONTH_ORDER_MAP[a] || 99) - (MONTH_ORDER_MAP[b] || 99));
             let sumT = labels.reduce((s,l)=>s+agg[l].t,0), sumP = labels.reduce((s,l)=>s+agg[l].p,0);
             document.getElementById('kpiPartTarget').textContent = (sumT/1e6).toFixed(2)+'M';
             document.getElementById('kpiPartPurchase').textContent = (sumP/1e6).toFixed(2)+'M';
             document.getElementById('kpiPartAchieved').textContent = sumT > 0 ? ((sumP/sumT)*100).toFixed(1)+'%' : '-';
+
+            // Render Monthly Breakdown Table & Export Data
+            const tb = document.querySelector('#tablePartDetail tbody');
+            const btnExport = document.getElementById('btnExportPartExcel');
+            currentPartExportRows = [];
+            if (tb) {
+                tb.innerHTML = '';
+                if (labels.length === 0) {
+                    tb.innerHTML = '<tr><td colspan="4" style="text-align:center;">ไม่มีข้อมูล Part Purchase</td></tr>';
+                } else {
+                    labels.forEach(m => {
+                        const tVal = agg[m].t, pVal = agg[m].p;
+                        const ach = tVal > 0 ? (pVal / tVal) * 100 : NaN;
+                        const achHtml = isNaN(ach) ? '-' : `<span class="${ach >= 100 ? 'text-green' : 'text-red'}">${ach.toFixed(1)}%</span>`;
+                        tb.innerHTML += `<tr><td>${m}</td><td>${tVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td>${pVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td>${achHtml}</td></tr>`;
+                        currentPartExportRows.push({
+                            'Month': m,
+                            'Target (THB)': Number(tVal.toFixed(2)),
+                            'Purchase (THB)': Number(pVal.toFixed(2)),
+                            '% Achieved': isNaN(ach) ? '-' : Number(ach.toFixed(1)) + '%'
+                        });
+                    });
+                    const totAch = sumT > 0 ? (sumP / sumT) * 100 : NaN;
+                    const totAchHtml = isNaN(totAch) ? '-' : `<span class="${totAch >= 100 ? 'text-green' : 'text-red'}">${totAch.toFixed(1)}%</span>`;
+                    tb.innerHTML += `<tr class="ssos-row-summary"><td>Total</td><td>${sumT.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td>${sumP.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td><td>${totAchHtml}</td></tr>`;
+                    currentPartExportRows.push({
+                        'Month': 'Total',
+                        'Target (THB)': Number(sumT.toFixed(2)),
+                        'Purchase (THB)': Number(sumP.toFixed(2)),
+                        '% Achieved': isNaN(totAch) ? '-' : Number(totAch.toFixed(1)) + '%'
+                    });
+                }
+            }
+            if (btnExport) btnExport.disabled = (currentPartExportRows.length === 0);
+
             partChartInstance = new Chart(document.getElementById('partPurchaseChart').getContext('2d'), {
                 type: 'bar',
                 data: {
@@ -2129,10 +2196,33 @@
             let pKey = findColumnKey(data[0]||{},['purchase','actual','amount','sale','part']), mKey = findColumnKey(data[0]||{},['month','เดือน']);
             let agg = {};
             data.forEach(r => { if (!r[mKey]) return; let m = formatMonthName(r[mKey]); if (m) agg[m] = (agg[m]||0) + (parseFloat(r[pKey])||0); });
-            document.getElementById('kpiAccPurchase').textContent = (Object.values(agg).reduce((s,v)=>s+v,0)/1e6).toFixed(2)+'M';
+            let labels = Object.keys(agg).sort((a, b) => (MONTH_ORDER_MAP[a] || 99) - (MONTH_ORDER_MAP[b] || 99));
+            let sumP = labels.reduce((s,l)=>s+agg[l], 0);
+            document.getElementById('kpiAccPurchase').textContent = (sumP/1e6).toFixed(2)+'M';
+
+            // Render Monthly Breakdown Table & Export Data
+            const tb = document.querySelector('#tableAccDetail tbody');
+            const btnExport = document.getElementById('btnExportAccExcel');
+            currentAccExportRows = [];
+            if (tb) {
+                tb.innerHTML = '';
+                if (labels.length === 0) {
+                    tb.innerHTML = '<tr><td colspan="2" style="text-align:center;">ไม่มีข้อมูล Accessory Purchase</td></tr>';
+                } else {
+                    labels.forEach(m => {
+                        const pVal = agg[m];
+                        tb.innerHTML += `<tr><td>${m}</td><td>${pVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>`;
+                        currentAccExportRows.push({ 'Month': m, 'Purchase (THB)': Number(pVal.toFixed(2)) });
+                    });
+                    tb.innerHTML += `<tr class="ssos-row-summary"><td>Total</td><td>${sumP.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>`;
+                    currentAccExportRows.push({ 'Month': 'Total', 'Purchase (THB)': Number(sumP.toFixed(2)) });
+                }
+            }
+            if (btnExport) btnExport.disabled = (currentAccExportRows.length === 0);
+
             accChartInstance = new Chart(document.getElementById('accPurchaseChart').getContext('2d'), {
                 type: 'bar',
-                data: { labels: Object.keys(agg), datasets: [{ label: 'Purchase', data: Object.keys(agg).map(l=>agg[l]/1e6), backgroundColor: '#900C3F', borderRadius: 4, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1)+'M' : '' } }] },
+                data: { labels: labels, datasets: [{ label: 'Purchase', data: labels.map(l=>agg[l]/1e6), backgroundColor: '#900C3F', borderRadius: 4, datalabels: { align: 'center', anchor: 'center', color: 'white', font: { weight: 'bold' }, formatter: v => v ? v.toFixed(1)+'M' : '' } }] },
                 options: { responsive: true, maintainAspectRatio: false, onClick: function(e, el) { handleChartClick(e, el, this); } }
             });
         }
@@ -2225,6 +2315,26 @@
             const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
             const y = document.getElementById('yearFilter').value || "AllYears";
             XLSX.writeFile(wb, `SSOS_Result_${s}_${y}_${dateStr}.xlsx`);
+        }
+        function exportPartToExcel() {
+            if (!currentPartExportRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentPartExportRows);
+            ws['!cols'] = [{ wch: 15 }, { wch: 18 }, { wch: 18 }, { wch: 14 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Part_Purchase");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `Part_Purchase_${s}_${y}_${dateStr}.xlsx`);
+        }
+        function exportAccToExcel() {
+            if (!currentAccExportRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentAccExportRows);
+            ws['!cols'] = [{ wch: 15 }, { wch: 18 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Acc_Purchase");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `Acc_Purchase_${s}_${y}_${dateStr}.xlsx`);
         }
         function exportToSheet(data, prefix, cols) {
             if (!data.length) return;
