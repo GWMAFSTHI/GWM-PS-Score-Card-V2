@@ -755,6 +755,78 @@
                         </table>
                     </div>
                 </div>
+
+                <!-- Pending Job Section (below Repair Order) -->
+                <div style="margin-top: 40px; padding-top: 30px; border-top: 2px dashed var(--border-color);">
+                    <div class="ssos-header-bar" style="margin-bottom: 20px;">
+                        <h3><i class="fas fa-hourglass-half" style="color:var(--exec-orange);"></i> Pending Job Overview</h3>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <div class="ssos-period-badge" style="background: #fbeee6; color: var(--exec-orange);">Not Delivery Completed</div>
+                            <button type="button" class="export-btn" onclick="openPendingJobDetailPage()" style="background-color: var(--exec-orange);"><i class="fas fa-list-alt"></i> View Pending Job Detail</button>
+                        </div>
+                    </div>
+                    <div id="pendingJobErrorMsg" class="error-banner"></div>
+                    <div class="kpi-box" style="margin-bottom:20px; justify-content:center; text-align:center; padding: 26px; border-left: 5px solid var(--exec-orange);">
+                        <div class="kpi-content">
+                            <div class="kpi-val-warning" id="kpiPjTotal" style="font-size:44px;">--</div>
+                            <div class="kpi-title" style="font-size:15px;">Total Pending Job</div>
+                        </div>
+                    </div>
+                    <div class="kpi-container" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+                        <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-info" id="kpiPjPM">--</div><div class="kpi-title">PM</div></div></div>
+                        <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-info" id="kpiPjGR">--</div><div class="kpi-title">GR</div></div></div>
+                        <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-success" id="kpiPjBCS">--</div><div class="kpi-title">BCS</div></div></div>
+                        <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-neutral" id="kpiPjWA">--</div><div class="kpi-title">WA</div></div></div>
+                        <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-primary" id="kpiPjGW">--</div><div class="kpi-title">GW</div></div></div>
+                        <div class="kpi-box"><div class="kpi-content" style="text-align:center;"><div class="kpi-val-warning" id="kpiPjOther">--</div><div class="kpi-title">PDI / Other</div></div></div>
+                    </div>
+                    <div class="chart-container" style="height: 350px; margin-bottom: 24px;">
+                        <h3 class="rev-chart-title">Pending Job by Month</h3>
+                        <div style="position: relative; height: calc(100% - 28px); width: 100%;"><canvas id="pendingJobChart"></canvas></div>
+                    </div>
+                    <div class="table-wrapper">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                            <h3 style="margin:0;">Pending Job Details</h3>
+                            <button id="btnExportPendingJobExcel" class="export-btn" onclick="exportPendingJobToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                        </div>
+                        <table class="summary-table" id="tablePendingJobDetail">
+                            <thead><tr><th>Job type</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th><th>Total</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5B: Pending Job Detail (Lazy Loaded Sub-page) -->
+            <div id="section-pending-job-detail" class="tab-section">
+                <div class="ssos-header-bar" style="margin-bottom: 20px;">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <button type="button" class="btn-secondary" onclick="switchTab('repair')" style="padding: 8px 14px; font-size: 13px;"><i class="fas fa-arrow-left"></i> กลับไปหน้า Repair Order</button>
+                        <h3 style="margin:0;"><i class="fas fa-list-alt" style="color:var(--exec-orange);"></i> Pending Job Detail</h3>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <button type="button" id="btnReloadPjDetail" class="btn-secondary" onclick="loadPendingJobDetail(true)" style="padding: 8px 14px; font-size: 13px;"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        <button type="button" id="btnExportPjDetailExcel" class="export-btn" onclick="exportPendingJobDetailToExcel()" disabled><i class="fas fa-file-excel"></i> Export Excel</button>
+                    </div>
+                </div>
+                <div id="pendingJobDetailErrorMsg" class="error-banner"></div>
+                <div class="raw-data-section" style="margin-top: 0;">
+                    <div class="raw-data-header" style="margin-bottom: 15px;">
+                        <h3><i class="fas fa-database"></i> Pending Job Records (<span id="pjDetailCount">0</span>)</h3>
+                        <span style="font-size: 12px; color: var(--text-gray);" id="pjDetailStatusHint">ข้อมูลจะถูกโหลดเมื่อเปิดหน้านี้เท่านั้น (Lazy Load)</span>
+                    </div>
+                    <table id="rawPendingJobDetailTable" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Store Name</th>
+                                <th>Repair Order</th>
+                                <th>Billing Date</th>
+                                <th>Job Type</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rawPendingJobDetailBody"></tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- TAB 6: Retention Rate -->
@@ -938,11 +1010,11 @@
         let authToken = "", loggedInUser = "", isAdmin = false, sessionExpiredHandled = false;
         let rawSummaryData = [], rawCsiTableData = [], rawPartData = [], rawAccData = [];
         let rawBpCsiData = [], rawBpRawData = [], rawRepairData = [], rawRetentionData = [];
-        let rawRevenueData = [], rawSsosData = [];
-        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [], currentSsosExportRows = [], currentPartExportRows = [], currentAccExportRows = [];
+        let rawRevenueData = [], rawSsosData = [], rawPendingJobData = [], rawPendingJobDetailData = [], pendingJobDetailLoaded = false, pendingJobDetailLoading = false;
+        let currentFilteredRawData = [], currentFilteredBpRawData = [], currentFilteredRetData = [], currentSsosExportRows = [], currentPartExportRows = [], currentAccExportRows = [], currentPendingJobExportRows = [], currentFilteredPjDetailData = [];
 
         let csiChartInstance = null, partChartInstance = null, accChartInstance = null;
-        let bpCsiChartInstance = null, roChartInstance = null, retentionChartInstance = null, retentionBarChartInstance = null;
+        let bpCsiChartInstance = null, roChartInstance = null, pendingJobChartInstance = null, retentionChartInstance = null, retentionBarChartInstance = null;
         let revMonthlyChartInstance = null, revPieChartInstance = null, revPerRoChartInstance = null;
 
         let COL_STORE = 'PS_Information[PS_Store]';
@@ -1226,7 +1298,7 @@
                 fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: "logout", token: authToken }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }).catch(() => {});
             }
             ["gwm_token", "gwm_user", "gwm_is_admin", "gwm_logged_in"].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
-            authToken = ""; loggedInUser = ""; isAdmin = false;
+            authToken = ""; loggedInUser = ""; isAdmin = false; rawPendingJobDetailData = []; pendingJobDetailLoaded = false; pendingJobDetailLoading = false;
             document.getElementById('username').value = ""; document.getElementById('password').value = "";
             document.getElementById('dashboardSection').classList.add('hidden');
             document.getElementById('loginSection').classList.remove('hidden');
@@ -1246,7 +1318,8 @@
             if (event) event.preventDefault();
             if (tabId === 'admin-setting' && !isAdmin) return;
             document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
-            const activeLi = document.querySelector(`.sidebar-menu li[data-tab="${tabId}"]`);
+            const sidebarTabId = (tabId === 'pending-job-detail') ? 'repair' : tabId;
+            const activeLi = document.querySelector(`.sidebar-menu li[data-tab="${sidebarTabId}"]`);
             if (activeLi) activeLi.classList.add('active');
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
             const activeSec = document.getElementById(`section-${tabId}`);
@@ -1258,7 +1331,7 @@
             const titles = {
                 'summary': 'Overall Summary', 'csi': 'CSI Report', 'bp-csi': 'BP CSI Report',
                 'part': 'Part Purchase Report', 'accessory': 'Accessory Purchase Report',
-                'repair': 'Repair Order Report', 'revenue': 'Revenue Report',
+                'repair': 'Repair Order Report', 'pending-job-detail': 'Pending Job Detail', 'revenue': 'Revenue Report',
                 'retention': 'Retention Rate Report', 'ssos': 'SSOS Report', 'admin-setting': 'KPI Target Setting'
             };
             document.getElementById('pageTitle').textContent = titles[tabId] || 'Report';
@@ -1464,6 +1537,21 @@
             });
         }
 
+        async function fetchPendingJobData() {
+            const rows = await fetchFromGAS('pending_job', 'pendingJobErrorMsg', 'ดึงข้อมูล Pending Job ไม่สำเร็จ');
+            if (!rows || rows.length === 0) return [];
+            const monthColName = 'LocalDateTable_f4f7a720-66a5-4ed5-b02a-903525bbc4ff[Month]';
+            const yearColName = 'LocalDateTable_f4f7a720-66a5-4ed5-b02a-903525bbc4ff[Year]';
+            return rows.map(r => {
+                const mVal = r[monthColName] || getVal(r, 'Month') || '';
+                const yVal = r[yearColName] || getVal(r, 'Year') || '';
+                const mNorm = formatMonthName(mVal);
+                const mNo = MONTH_ORDER_MAP[mNorm] || parseInt(getVal(r, 'MonthNo')) || 0;
+                const mStr = mNo > 0 ? String(mNo).padStart(2, '0') : '01';
+                return { ...r, _pjDate: (yVal && mNo > 0) ? `${yVal}-${mStr}-01` : '', _pjMonth: mNorm, _pjYear: String(yVal).trim() };
+            });
+        }
+
         function fetchDashboardData() {
             showLoading();
             Promise.all([
@@ -1477,6 +1565,7 @@
                 fetchFromGAS('retention', 'retentionErrorMsg', 'ดึงข้อมูล Retention ไม่สำเร็จ').then(d => rawRetentionData = d),
                 fetchRevenueData().then(d => rawRevenueData = d),
                 fetchFromGAS('ssos', 'ssosErrorMsg', 'ดึงข้อมูล SSOS ไม่สำเร็จ').then(d => rawSsosData = d),
+                fetchPendingJobData().then(d => rawPendingJobData = d),
                 fetchGlobalTargetsFromServer()
             ]).then(() => {
                 if (sessionExpiredHandled) return;
@@ -1521,6 +1610,14 @@
                         let m = formatMonthName(dVal); if (m) monthSet.add(m);
                         let y = extractYear(dVal); if (y) yearSet.add(y);
                     }
+                });
+            }
+            if (rawPendingJobData.length > 0) {
+                rawPendingJobData.forEach(r => {
+                    let pVal = r['Pending_job[Store_Name]'] || getVal(r, 'Store_Name');
+                    if (pVal) storeSet.add(pVal);
+                    if (r._pjMonth) monthSet.add(r._pjMonth);
+                    if (r._pjYear && r._pjYear.length === 4) yearSet.add(r._pjYear);
                 });
             }
             if (yearSet.size === 0) yearSet.add(new Date().getFullYear().toString());
@@ -1674,10 +1771,17 @@
             document.getElementById('kpiBpSample').textContent = rawBp.length.toLocaleString();
             renderDataTables('rawBpDataTable', rawBp, ['Report Month','Arrival Time','Delivery Time','Store Name','Repair Order','Repair Item Name','Q1','Q1 Cmt','Q2','Q2 Cmt','Q3','Q3 Cmt','Q4','Q4 Cmt','Q5','Q5 Cmt','Q6','Q6 Cmt','Q7','Q7 Cmt','Q8','Q8 Cmt','Q9','Q9 Cmt','Q10','Q10 Cmt','Other Cmt']);
 
-            // 5. Repair Order
+            // 5. Repair Order & Pending Job
             let roStoreKey = findColumnKey(rawRepairData[0]||{}, ['Store_Name', 'Store Name']);
             let roTimeKey = findColumnKey(rawRepairData[0]||{}, ['Date', 'Date[Date]']);
             renderRepairOrder(applyGlobalFilters(rawRepairData, roStoreKey, roTimeKey, roTimeKey, false, false));
+
+            let pjStoreKey = findColumnKey(rawPendingJobData[0]||{}, ['Pending_job[Store_Name]', 'Store_Name', 'Store Name']);
+            renderPendingJob(applyGlobalFilters(rawPendingJobData, pjStoreKey, '_pjMonth', '_pjDate', false, false));
+
+            if (pendingJobDetailLoaded) {
+                renderPendingJobDetailTable(applyGlobalFilters);
+            }
 
             // 6. Retention Rate
             let retStoreKey = findColumnKey(rawRetentionData[0]||{}, ['Retention_lv_3[Last PM Store]', 'Last PM Store', 'store', 'สาขา', 'partner', 'Store Name', 'PS_Store']);
@@ -2336,6 +2440,20 @@
             const y = document.getElementById('yearFilter').value || "AllYears";
             XLSX.writeFile(wb, `Acc_Purchase_${s}_${y}_${dateStr}.xlsx`);
         }
+        function exportPendingJobToExcel() {
+            if (!currentPendingJobExportRows.length) return;
+            const ws = XLSX.utils.json_to_sheet(currentPendingJobExportRows);
+            ws['!cols'] = [
+                { wch: 18 },
+                { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 },
+                { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 11 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Pending_Job");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `Pending_Job_${s}_${y}_${dateStr}.xlsx`);
+        }
         function exportToSheet(data, prefix, cols) {
             if (!data.length) return;
             const formatted = data.map(r => {
@@ -2426,6 +2544,228 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, onClick: function(e, el) { handleChartClick(e, el, this); } }
             });
         }
+
+        function renderPendingJob(data) {
+            const tb = document.querySelector('#tablePendingJobDetail tbody');
+            const btnExport = document.getElementById('btnExportPendingJobExcel');
+            currentPendingJobExportRows = [];
+            if (tb) tb.innerHTML = '';
+
+            let pm = 0, gr = 0, bcs = 0, wa = 0, gw = 0, other = 0;
+            let jobTypeMap = {};
+            let monthly = Array(12).fill(0);
+
+            if (data && data.length > 0) {
+                const jCol = findColumnKey(data[0], ['Repair_type[Job type]', 'Job type', 'Repair_type']);
+                const cCol = findColumnKey(data[0], ['[DistinctCountRepair_Order]', 'DistinctCountRepair_Order', 'Count', 'Total']);
+
+                data.forEach(r => {
+                    const c = parseInt(cCol ? r[cCol] : getVal(r, 'DistinctCountRepair_Order')) || 0;
+                    const jRaw = String((jCol ? r[jCol] : getVal(r, 'Job type')) || 'Unknown').trim();
+                    const jUpper = jRaw.toUpperCase();
+                    const mIdx = (MONTH_ORDER_MAP[r._pjMonth] || 0) - 1;
+
+                    if (jUpper.includes('PM')) pm += c;
+                    else if (jUpper.includes('GR')) gr += c;
+                    else if (jUpper.includes('BCS')) bcs += c;
+                    else if (jUpper.includes('WA')) wa += c;
+                    else if (jUpper.includes('GW')) gw += c;
+                    else other += c;
+
+                    if (!jobTypeMap[jRaw]) jobTypeMap[jRaw] = Array(12).fill(0);
+                    if (mIdx >= 0 && mIdx <= 11) {
+                        jobTypeMap[jRaw][mIdx] += c;
+                        monthly[mIdx] += c;
+                    }
+                });
+            }
+
+            const total = pm + gr + bcs + wa + gw + other;
+            document.getElementById('kpiPjTotal').textContent = total.toLocaleString();
+            document.getElementById('kpiPjPM').textContent = pm.toLocaleString();
+            document.getElementById('kpiPjGR').textContent = gr.toLocaleString();
+            document.getElementById('kpiPjBCS').textContent = bcs.toLocaleString();
+            document.getElementById('kpiPjWA').textContent = wa.toLocaleString();
+            document.getElementById('kpiPjGW').textContent = gw.toLocaleString();
+            document.getElementById('kpiPjOther').textContent = other.toLocaleString();
+
+            const MONTH_COLS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            const sortedTypes = Object.keys(jobTypeMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+            if (tb) {
+                if (sortedTypes.length === 0) {
+                    tb.innerHTML = '<tr><td colspan="14" style="text-align:center;">ไม่มีข้อมูล Pending Job</td></tr>';
+                } else {
+                    let colSums = Array(12).fill(0);
+                    sortedTypes.forEach(jt => {
+                        let rowHtml = `<tr><td>${jt}</td>`;
+                        let expRow = { 'Job type': jt };
+                        let rowSum = 0;
+                        for (let i = 0; i < 12; i++) {
+                            const v = jobTypeMap[jt][i];
+                            rowSum += v;
+                            colSums[i] += v;
+                            rowHtml += `<td>${v > 0 ? v.toLocaleString() : ''}</td>`;
+                            expRow[MONTH_COLS[i]] = v;
+                        }
+                        rowHtml += `<td><strong>${rowSum.toLocaleString()}</strong></td></tr>`;
+                        expRow['Total'] = rowSum;
+                        tb.innerHTML += rowHtml;
+                        currentPendingJobExportRows.push(expRow);
+                    });
+
+                    let totHtml = `<tr class="ssos-row-summary"><td>Total</td>`;
+                    let totExp = { 'Job type': 'Total' };
+                    for (let i = 0; i < 12; i++) {
+                        totHtml += `<td>${colSums[i] > 0 ? colSums[i].toLocaleString() : ''}</td>`;
+                        totExp[MONTH_COLS[i]] = colSums[i];
+                    }
+                    totHtml += `<td>${total.toLocaleString()}</td></tr>`;
+                    totExp['Total'] = total;
+                    tb.innerHTML += totHtml;
+                    currentPendingJobExportRows.push(totExp);
+                }
+            }
+            if (btnExport) btnExport.disabled = (currentPendingJobExportRows.length === 0);
+
+            if (pendingJobChartInstance) pendingJobChartInstance.destroy();
+            pendingJobChartInstance = new Chart(document.getElementById('pendingJobChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: MONTH_COLS,
+                    datasets: [{
+                        label: 'Pending Job',
+                        data: monthly,
+                        backgroundColor: '#D35400',
+                        borderRadius: 4,
+                        datalabels: {
+                            align: 'end',
+                            anchor: 'end',
+                            color: '#1A1A1A',
+                            font: { weight: 'bold', size: 11 },
+                            formatter: v => v > 0 ? v.toLocaleString() : ''
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grace: '15%' } },
+                    onClick: function(e, el) { handleChartClick(e, el, this); }
+                }
+            });
+        }
+
+
+        async function openPendingJobDetailPage() {
+            switchTab('pending-job-detail');
+            if (!pendingJobDetailLoaded) {
+                await loadPendingJobDetail(false);
+            } else {
+                updateDashboard();
+            }
+        }
+
+        async function loadPendingJobDetail(forceReload = false) {
+            if (pendingJobDetailLoading) return;
+            if (pendingJobDetailLoaded && !forceReload) return;
+
+            pendingJobDetailLoading = true;
+            const errEl = document.getElementById('pendingJobDetailErrorMsg');
+            if (errEl) errEl.style.display = 'none';
+            const hintEl = document.getElementById('pjDetailStatusHint');
+            if (hintEl) hintEl.textContent = 'กำลังโหลดข้อมูล Pending Job Detail...';
+            const loadingTextEl = document.getElementById('loadingText');
+            const prevLoadingText = loadingTextEl ? loadingTextEl.textContent : '';
+            if (loadingTextEl) loadingTextEl.textContent = 'กำลังดึงข้อมูล Pending Job Detail...';
+            showLoading();
+
+            try {
+                const rows = await fetchFromGAS('pending_job_detail', 'pendingJobDetailErrorMsg', 'ดึงข้อมูล Pending Job Detail ไม่สำเร็จ');
+                if (sessionExpiredHandled) return;
+                rawPendingJobDetailData = rows || [];
+                pendingJobDetailLoaded = true;
+                if (hintEl) hintEl.textContent = `โหลดข้อมูลสำเร็จ (${rawPendingJobDetailData.length.toLocaleString()} รายการทั้งหมด)`;
+                updateDashboard();
+            } finally {
+                pendingJobDetailLoading = false;
+                if (loadingTextEl && prevLoadingText) loadingTextEl.textContent = prevLoadingText;
+                hideLoading();
+            }
+        }
+
+        function formatBillingDate(val) {
+            if (val === null || val === undefined || val === '') return '';
+            let exDate = excelSerialToDate(val);
+            if (exDate) {
+                return exDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+            const str = String(val).trim();
+            const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                const dObj = new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+                if (!isNaN(dObj.getTime())) {
+                    return dObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                }
+            }
+            return str;
+        }
+
+        function renderPendingJobDetailTable(applyGlobalFiltersFn) {
+            const sample = rawPendingJobDetailData[0] || {};
+            const storeKey = findColumnKey(sample, ['Pending_job[Store_Name]', 'Store_Name', 'Store Name', 'Store']);
+            const dateKey = findColumnKey(sample, ['Pending_job[Billing_Date]', 'Billing_Date', 'Billing Date', 'Date']);
+            const filtered = applyGlobalFiltersFn(rawPendingJobDetailData, storeKey, dateKey, dateKey, false, false);
+            currentFilteredPjDetailData = filtered;
+
+            const countEl = document.getElementById('pjDetailCount');
+            if (countEl) countEl.textContent = filtered.length.toLocaleString();
+
+            const btnExport = document.getElementById('btnExportPjDetailExcel');
+            if ($.fn.DataTable.isDataTable('#rawPendingJobDetailTable')) {
+                $('#rawPendingJobDetailTable').DataTable().clear().destroy();
+            }
+            const tbody = document.getElementById('rawPendingJobDetailBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (!filtered || filtered.length === 0) {
+                if (btnExport) btnExport.disabled = true;
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">ไม่มีข้อมูล Pending Job Detail ตามตัวกรองที่เลือก</td></tr>';
+                return;
+            }
+            if (btnExport) btnExport.disabled = false;
+
+            let htmlRows = '';
+            filtered.forEach(r => {
+                const sVal = getVal(r, 'Pending_job[Store_Name]') || getVal(r, 'Store_Name') || '';
+                const roVal = getVal(r, 'Pending_job[Repair_Order]') || getVal(r, 'Repair_Order') || '';
+                const dtVal = formatBillingDate(getVal(r, 'Pending_job[Billing_Date]') || getVal(r, 'Billing_Date'));
+                const jtVal = getVal(r, 'Repair_type[Job type]') || getVal(r, 'Job type') || '';
+                htmlRows += `<tr><td>${sVal}</td><td>${roVal}</td><td>${dtVal}</td><td>${jtVal}</td></tr>`;
+            });
+            tbody.innerHTML = htmlRows;
+            $('#rawPendingJobDetailTable').DataTable({ pageLength: 15, scrollX: true, autoWidth: false, language: { search: "ค้นหาข้อมูล:" } });
+        }
+
+        function exportPendingJobDetailToExcel() {
+            if (!currentFilteredPjDetailData.length) return;
+            const formatted = currentFilteredPjDetailData.map(r => ({
+                'Store Name': getVal(r, 'Pending_job[Store_Name]') || getVal(r, 'Store_Name') || '',
+                'Repair Order': getVal(r, 'Pending_job[Repair_Order]') || getVal(r, 'Repair_Order') || '',
+                'Billing Date': formatBillingDate(getVal(r, 'Pending_job[Billing_Date]') || getVal(r, 'Billing_Date')),
+                'Job Type': getVal(r, 'Repair_type[Job type]') || getVal(r, 'Job type') || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(formatted);
+            ws['!cols'] = [{ wch: 30 }, { wch: 22 }, { wch: 16 }, { wch: 16 }];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Pending_Job_Detail");
+            const s = document.getElementById('storeFilter').value.replace(/[^a-z0-9]/gi, '_') || "All";
+            const y = document.getElementById('yearFilter').value || "AllYears";
+            XLSX.writeFile(wb, `Pending_Job_Detail_${s}_${y}_${dateStr}.xlsx`);
+        }
+
     </script>
 </body>
 </html>
